@@ -1,199 +1,158 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const movies = [
+type Movie = {
+  title: string;
+  year: string;
+  director: string;
+  image: string;
+  // Which part of the still stays in view, from left (0%) to right (100%).
+  focus: string;
+  // Where a long title breaks on the label.
+  titleLines?: [string, string];
+};
+
+const movies: Movie[] = [
   {
     title: "La La Land",
     year: "2016",
     director: "Damien Chazelle",
-    image: "/movie/la-la-land.jpg",
+    image: "la-la-land",
+    focus: "47%",
   },
   {
     title: "The Dark Knight",
     year: "2008",
     director: "Christopher Nolan",
-    image: "/movie/the-dark-knight.jpg",
+    image: "the-dark-knight",
+    focus: "42%",
+    titleLines: ["The Dark", "Knight"],
   },
   {
     title: "In the Mood for Love",
     year: "2000",
-    director: "Wong Kar-Wai",
-    image: "/movie/in-the-mood-for-love.jpg",
+    director: "Wong Kar-wai",
+    image: "in-the-mood-for-love",
+    focus: "47%",
+    titleLines: ["In the Mood", "for Love"],
   },
   {
     title: "F1: The Movie",
     year: "2025",
     director: "Joseph Kosinski",
-    image: "/movie/f1-the-movie.jpg",
+    image: "f1-the-movie",
+    focus: "42%",
   },
   {
     title: "Interstellar",
     year: "2014",
     director: "Christopher Nolan",
-    image: "/movie/interstellar.jpg",
+    image: "interstellar",
+    focus: "74%",
   },
   {
     title: "Inception",
     year: "2010",
     director: "Christopher Nolan",
-    image: "/movie/inception.avif",
+    image: "inception",
+    focus: "50%",
   },
   {
     title: "Project Hail Mary",
     year: "2026",
-    director: "Phil Lord Christopher Miller",
-    image: "/movie/project-hail-mary.jpeg",
+    director: "Phil Lord, Christopher Miller",
+    image: "project-hail-mary",
+    focus: "60%",
+    titleLines: ["Project", "Hail Mary"],
   },
   {
     title: "Robot Dreams",
     year: "2023",
     director: "Pablo Berger",
-    image: "/movie/robot-dreams.jpg",
+    image: "robot-dreams",
+    focus: "66%",
   },
   {
     title: "Love Letter",
     year: "1995",
     director: "Shunji Iwai",
-    image: "/movie/love-letter.webp",
+    image: "love-letter",
+    focus: "47%",
   },
   {
     title: "The Prestige",
     year: "2006",
     director: "Christopher Nolan",
-    image: "/movie/the-prestige.png",
+    image: "the-prestige",
+    focus: "80%",
   },
 ];
 
-const movieDescription =
-  "I love immersing myself in different stories, characters, and cinematic worlds. Two of my favorite directors are Christopher Nolan and Wong Kar-Wai. Nolan films are known for complex narratives and mind-bending concepts, and I am always in awe of how he masterfully weaves together different elements to create a cohesive and thought-provoking experience. On the other hand, Wong Kar-Wai films are characterized by their poignant and intimate exploration of human emotions, often told through stunning cinematography and powerful performances.";
-
 export default function MovieSlideshow() {
-  const [slideState, setSlideState] = useState<{
-    activeIndex: number;
-    previousIndex: number | null;
-  }>({ activeIndex: 0, previousIndex: null });
-  const [hasMounted, setHasMounted] = useState(false);
-  const { activeIndex, previousIndex } = slideState;
+  const [activeIndex, setActiveIndex] = useState(0);
   const activeMovie = movies[activeIndex];
-  const previousMovie = previousIndex === null ? null : movies[previousIndex];
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setHasMounted(true));
-
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    if (!hasMounted) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setSlideState((current) => ({
-        activeIndex: (current.activeIndex + 1) % movies.length,
-        previousIndex: current.activeIndex,
-      }));
-    }, 4500);
-
-    return () => window.clearInterval(timer);
-  }, [hasMounted]);
-
-  useEffect(() => {
-    if (previousIndex === null) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setSlideState((current) => ({ ...current, previousIndex: null }));
-    }, 540);
-
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, previousIndex]);
-
-  const showMovie = (index: number) => {
-    setSlideState((current) =>
-      index === current.activeIndex
-        ? current
-        : { activeIndex: index, previousIndex: current.activeIndex }
-    );
-  };
-
-  if (!hasMounted) {
-    return (
-      <section className="movie-section scroll-reveal" aria-label="Screen favorites">
-        <h2>Screen Favorites</h2>
-
-        <div className="movie-stage">
-          <div className="film-frame movie-frame-loading" aria-hidden="true" />
-          <p className="movie-description">{movieDescription}</p>
-        </div>
-      </section>
-    );
-  }
+  const [firstLine, secondLine] = activeMovie.titleLines ?? [];
 
   return (
-    <section className="movie-section scroll-reveal" aria-label="Screen favorites">
-      <h2>Screen Favorites</h2>
+    <section aria-labelledby="movies-title" className="movies scroll-reveal">
+      <h2 id="movies-title">Movies</h2>
 
-      <div className="movie-stage">
-        <div className="film-frame">
-          <div className="movie-still">
-            {previousMovie && (
-              <Image
-                alt=""
-                aria-hidden="true"
-                className="movie-still-image movie-still-previous"
-                fill
-                sizes="(max-width: 860px) calc(100vw - 44px), 760px"
-                src={previousMovie.image}
-              />
-            )}
-            <Image
-              alt={`${activeMovie.title} movie still`}
-              className="movie-still-image movie-still-current"
-              fill
-              key={activeMovie.image}
-              priority={activeIndex === 0}
-              sizes="(max-width: 860px) calc(100vw - 44px), 760px"
-              src={activeMovie.image}
-            />
-          </div>
-          <div className="movie-hover-panel">
-            <h3>
-              {activeMovie.title} <span>({activeMovie.year})</span>
-            </h3>
-            <p>{activeMovie.director}</p>
-          </div>
-          {previousMovie && (
-            <span className="movie-black-transition" aria-hidden="true" />
-          )}
-          <Image
-            className="film-overlay"
-            src="/overlay.png"
-            alt=""
-            aria-hidden="true"
-            fill
-            sizes="(max-width: 920px) calc(100vw - 44px), 920px"
-          />
-        </div>
-
-        <div className="movie-dots" aria-label="Select movie">
+      <div className="slides movies-slides">
+        <div className="slides-images">
           {movies.map((movie, index) => (
-            <button
-              aria-label={`Show ${movie.title}`}
-              aria-current={activeIndex === index ? "true" : undefined}
-              className={activeIndex === index ? "movie-dot active" : "movie-dot"}
-              key={movie.title}
-              onClick={() => showMovie(index)}
-              type="button"
+            <Image
+              alt={`Still from ${movie.title}`}
+              aria-hidden={index !== activeIndex}
+              className={index === activeIndex ? "slide slide-active" : "slide"}
+              fill
+              key={movie.image}
+              src={`/movie/still/${movie.image}.webp`}
+              style={{ objectPosition: `${movie.focus} 50%` }}
             />
           ))}
         </div>
-
-        <p className="movie-description">{movieDescription}</p>
+        <div aria-live="polite" className="slides-caption">
+          <div key={activeIndex}>
+            <h3>
+              {firstLine ? (
+                <>
+                  {firstLine} <br />
+                  {secondLine}
+                </>
+              ) : (
+                activeMovie.title
+              )}
+            </h3>
+            <p>
+              {activeMovie.director}, {activeMovie.year}
+            </p>
+          </div>
+        </div>
       </div>
+
+      <div aria-label="Choose a movie" className="movie-picker" role="group">
+        {movies.map((movie, index) => (
+          <button
+            aria-pressed={index === activeIndex}
+            className="filter"
+            key={movie.title}
+            onClick={() => setActiveIndex(index)}
+            type="button"
+          >
+            {movie.title}
+          </button>
+        ))}
+      </div>
+
+      <p className="movies-text">
+        Movies are one of my favorite ways to experience new worlds and
+        perspectives. I&apos;m especially drawn to Christopher Nolan&apos;s
+        intricate storytelling and Wong Kar-wai&apos;s intimate, visually
+        expressive work. Their movies remind me how much pacing, atmosphere,
+        and small details can shape the way a story feels.
+      </p>
     </section>
   );
 }

@@ -1,143 +1,148 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const travelPhotos = [
+type TravelPhoto = {
+  image: string;
+  place: string;
+  year: string;
+  alt: string;
+  // Which part of the photo stays in view when the frame crops it.
+  focus: string;
+};
+
+// Oldest first. Each image has a small copy in public/travel/thumb.
+const travelPhotos: TravelPhoto[] = [
   {
-    image: "/travel/travel-placeholder-01.svg",
-    label: "Travel photo 01",
-    place: "Location to be added",
-    takenAt: "Date to be added",
+    image: "tongariro-2019",
+    place: "Tongariro",
+    year: "2019",
+    alt: "Golden tussock grass stretching to low hills under heavy cloud",
+    focus: "50% 50%",
   },
   {
-    image: "/travel/travel-placeholder-02.svg",
-    label: "Travel photo 02",
-    place: "Location to be added",
-    takenAt: "Date to be added",
+    image: "kamakura-2022",
+    place: "Kamakura",
+    year: "2022",
+    alt: "Waves breaking on a dark beach as the sun sets over the sea",
+    focus: "50% 45%",
   },
   {
-    image: "/travel/travel-placeholder-03.svg",
-    label: "Travel photo 03",
-    place: "Location to be added",
-    takenAt: "Date to be added",
+    image: "london-2022",
+    place: "London",
+    year: "2022",
+    alt: "The Thames at dusk with the London Eye and Big Ben",
+    focus: "100% 50%",
   },
   {
-    image: "/travel/travel-placeholder-04.svg",
-    label: "Travel photo 04",
-    place: "Location to be added",
-    takenAt: "Date to be added",
+    image: "wengen-2024",
+    place: "Wengen",
+    year: "2024",
+    alt: "Snow-covered mountains above the wooden houses of an alpine village",
+    focus: "50% 50%",
+  },
+  {
+    image: "salzburg-2024",
+    place: "Salzburg",
+    year: "2024",
+    alt: "The domes and rooftops of Salzburg beside the river, seen from above",
+    focus: "50% 60%",
+  },
+  {
+    image: "berlin-2024",
+    place: "Berlin",
+    year: "2024",
+    alt: "Sculpted angels holding a crown in an ornate palace hall",
+    focus: "50% 45%",
+  },
+  {
+    image: "singapore-2024",
+    place: "Singapore",
+    year: "2024",
+    alt: "Cars on an expressway between apartment towers at dusk",
+    focus: "50% 50%",
+  },
+  {
+    image: "denver-2025",
+    place: "Denver",
+    year: "2025",
+    alt: "Clouds at sunset reflected in a still lake",
+    focus: "50% 45%",
+  },
+  {
+    image: "singapore-2025",
+    place: "Singapore",
+    year: "2025",
+    alt: "Palm trees and deck chairs beside a swimming pool",
+    focus: "50% 25%",
+  },
+  {
+    image: "new-york-2026",
+    place: "New York",
+    year: "2026",
+    alt: "Stone arches and a round skylight in a domed ceiling",
+    focus: "50% 45%",
   },
 ];
 
 export default function TravelSlideshow() {
-  const [slideState, setSlideState] = useState<{
-    activeIndex: number;
-    previousIndex: number | null;
-  }>({ activeIndex: 0, previousIndex: null });
-  const { activeIndex, previousIndex } = slideState;
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const timer = window.setInterval(() => {
-      setSlideState((current) => ({
-        activeIndex: (current.activeIndex + 1) % travelPhotos.length,
-        previousIndex: current.activeIndex,
-      }));
-    }, 5000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (previousIndex === null) return;
-
-    const timer = window.setTimeout(() => {
-      setSlideState((current) => ({ ...current, previousIndex: null }));
-    }, 540);
-
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, previousIndex]);
-
-  const showPhoto = (index: number) => {
-    setSlideState((current) =>
-      index === current.activeIndex
-        ? current
-        : { activeIndex: index, previousIndex: current.activeIndex }
-    );
-  };
-
+  const [activeIndex, setActiveIndex] = useState(0);
   const activePhoto = travelPhotos[activeIndex];
-  const previousPhoto =
-    previousIndex === null ? null : travelPhotos[previousIndex];
 
   return (
-    <section className="travel-section scroll-reveal" aria-labelledby="travel-title">
-      <div className="travel-heading">
-        <h2 id="travel-title">Travel Through My Lens</h2>
-        <p>
-          A place for moments collected while travelling. Personal photos will
-          replace these placeholders soon.
-        </p>
-      </div>
+    <section aria-labelledby="travel-title" className="photography scroll-reveal">
+      <h2 id="travel-title">Photography</h2>
 
-      <div className="travel-slideshow">
-        <div className="film-frame">
-          <div className="movie-still">
-            {previousPhoto && (
-              <Image
-                alt=""
-                aria-hidden="true"
-                className="movie-still-image movie-still-previous"
-                fill
-                sizes="(max-width: 860px) calc(100vw - 44px), 760px"
-                src={previousPhoto.image}
-                unoptimized
-              />
-            )}
-            <Image
-              alt={`${activePhoto.label} placeholder`}
-              className="movie-still-image movie-still-current"
-              fill
-              key={activePhoto.image}
-              sizes="(max-width: 860px) calc(100vw - 44px), 760px"
-              src={activePhoto.image}
-              unoptimized
-            />
-          </div>
-
-          <div className="movie-hover-panel travel-hover-panel">
-            <h3>{activePhoto.place}</h3>
-            <p>{activePhoto.takenAt}</p>
-          </div>
-
-          {previousPhoto && (
-            <span className="movie-black-transition" aria-hidden="true" />
-          )}
-          <Image
-            alt=""
-            aria-hidden="true"
-            className="film-overlay"
-            fill
-            sizes="(max-width: 920px) calc(100vw - 44px), 920px"
-            src="/overlay.png"
-          />
-        </div>
-
-        <div className="movie-dots" aria-label="Select travel photo">
+      <div className="slides photography-slides">
+        <div className="slides-images">
           {travelPhotos.map((photo, index) => (
-            <button
-              aria-current={activeIndex === index ? "true" : undefined}
-              aria-label={`Show ${photo.label.toLowerCase()}`}
-              className={activeIndex === index ? "movie-dot active" : "movie-dot"}
+            <Image
+              alt={photo.alt}
+              aria-hidden={index !== activeIndex}
+              className={index === activeIndex ? "slide slide-active" : "slide"}
+              fill
               key={photo.image}
-              onClick={() => showPhoto(index)}
-              type="button"
+              src={`/travel/${photo.image}.webp`}
+              style={{ objectPosition: photo.focus }}
             />
           ))}
         </div>
       </div>
+
+      <div className="photo-chooser">
+        <div aria-live="polite" className="slides-caption">
+          <div key={activeIndex}>
+            <h3>{activePhoto.place}</h3>
+            <p>{activePhoto.year}</p>
+          </div>
+        </div>
+        <div aria-label="Choose a photo" className="photo-picker" role="group">
+          {travelPhotos.map((photo, index) => (
+            <button
+              aria-label={`Show ${photo.place}, ${photo.year}`}
+              aria-pressed={index === activeIndex}
+              key={photo.image}
+              onClick={() => setActiveIndex(index)}
+              type="button"
+            >
+              <Image
+                alt=""
+                height={74}
+                src={`/travel/thumb/${photo.image}.webp`}
+                width={100}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="photography-text">
+        Most of my photos come from traveling and living in different parts of
+        the world. I like to slow down and look for the small details that
+        make each place feel different, and photography gives me a way to keep
+        them.
+      </p>
     </section>
   );
 }
